@@ -1,16 +1,45 @@
+using LightsPattern.Entities.Player;
 using UnityEngine;
 
-public class Spark : MonoBehaviour
+namespace LightsPattern.Entities.Pickup
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public sealed class Spark : MonoBehaviour
     {
-        
-    }
+        private bool _isCollected;
 
-    // Update is called once per frame
-    void Update()
-    {
-        
+        private void Reset()
+        {
+            GetComponent<CircleCollider2D>().isTrigger = true;
+        }
+
+        private void OnEnable()
+        {
+            _isCollected = false;
+        }
+
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (_isCollected)
+            {
+                return;
+            }
+
+            PickupHandler pickupHandler = other.GetComponentInParent<PickupHandler>();
+
+            if (pickupHandler == null)
+            {
+                return;
+            }
+
+            _isCollected = true;
+
+            if (!pickupHandler.TryCollectSpark(transform.position))
+            {
+                _isCollected = false;
+                return;
+            }
+
+            gameObject.SetActive(false);
+        }
     }
 }
